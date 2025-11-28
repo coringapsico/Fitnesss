@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Discord Bot Premium - Sistema Completo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --bg-secondary: #0f1720;
+      --bg-tertiary: #151d2a;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-light: #6ee7b7;
+      --danger: #ef4444;
+      --danger-dark: #dc2626;
+      --warning: #f59e0b;
+      --warning-dark: #d97706;
+      --info: #3b82f6;
+      --info-dark: #2563eb;
+      --success: #10b981;
+      --text: #e6eef6;
+      --text-muted: #94a3b8;
+      --text-light: #cbd5e1;
+      --border: rgba(255,255,255,0.08);
+      --border-light: rgba(255,255,255,0.04);
+      --shadow: 0 8px 32px rgba(0,0,0,0.3);
+      --shadow-lg: 0 20px 50px rgba(0,0,0,0.4);
+      --rounded: 14px;
+      --rounded-lg: 16px;
+      --rounded-xl: 20px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * { 
+      box-sizing: border-box; 
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body { 
+      height: 100%; 
+      width: 100%;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 50%, var(--bg) 100%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { 
+      color: inherit; 
+      text-decoration: none; 
+    }
+
+    button { 
+      font-family: inherit; 
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    input, select, textarea { 
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
+
+    /* ===== AUTH SCREEN ===== */
+    .auth-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 50%, var(--bg) 100%);
+    }
+
+    .auth-container {
+      max-width: 500px;
+      width: 100%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+      border: 1px solid var(--border);
+      padding: 40px;
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(10px);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .auth-logo {
+      width: 120px;
+      height: 50px;
+      border-radius: var(--rounded-lg);
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      font-size: 40px;
+      font-weight: 800;
+      color: white;
+      overflow: hidden;
+    }
+
+    .auth-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .auth-header h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .auth-header p {
+      margin: 8px 0 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0;
+    }
+
+    .auth-tab-btn {
+      flex: 1;
+      padding: 14px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 500;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+      position: relative;
+      bottom: -2px;
+    }
+
+    .auth-tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .auth-tab-btn:hover {
+      color: var(--text);
+    }
+
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(255,255,255,0.06);
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+    }
+
+    .input.error {
+      border-color: var(--danger);
+      background: rgba(239,68,68,0.08);
+    }
+
+    .input.success {
+      border-color: var(--accent);
+      background: rgba(16,185,129,0.08);
+    }
+
+    .input-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .error-msg {
+      font-size: 12px;
+      color: var(--danger);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .success-msg {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 0;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      color: white;
+      width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(16,185,129,0.3);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 100%;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255,255,255,0.12);
+      border-color: var(--accent);
+    }
+
+    .btn-discord {
+      background: #5865F2;
+      color: white;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .btn-discord:hover:not(:disabled) {
+      background: #4752C4;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(88,101,242,0.3);
+    }
+
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 12px;
+      width: auto;
+    }
+
+    .btn-danger {
+      background: linear-gradient(90deg, var(--danger), var(--danger-dark));
+      color: white;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(239,68,68,0.3);
+    }
+
+    .btn-warning {
+      background: linear-gradient(90deg, var(--warning), var(--warning-dark));
+      color: white;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(245,158,11,0.3);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .auth-link {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+
+    .auth-link a {
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .auth-link a:hover {
+      color: var(--accent-light);
+    }
+
+    /* ===== PANEL SCREEN ===== */
+    .panel-screen {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .panel-screen.active {
+      display: block;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
+      border: 1px solid var(--border);
+      padding: 24px;
+      border-radius: var(--rounded-lg);
+      height: fit-content;
+      position: sticky;
+      top: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .logo {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .logo-text h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .logo-text p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 12px 14px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      text-align: left;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      color: white;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(16,185,129,0.2);
+    }
+
+    .user-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .user-card:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: var(--accent);
+    }
+
+    .user-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: white;
+      font-size: 18px;
+    }
+
+    .user-info p {
+      margin: 0;
+    }
+
+    .user-info .name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .user-info .role {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .header {
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.02) 100%);
+      border: 1px solid var(--border);
+      padding: 24px;
+      border-radius: var(--rounded-lg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .header-title h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .header-title p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.05);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .badge.success {
+      background: rgba(16,185,129,0.15);
+      color: #86efac;
+    }
+
+    .badge.danger {
+      background: rgba(239,68,68,0.15);
+      color: #fca5a5;
+    }
+
+    .badge.warning {
+      background: rgba(245,158,11,0.15);
+      color: #fcd34d;
+    }
+
+    .badge.info {
+      background: rgba(59,130,246,0.15);
+      color: #93c5fd;
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+
+    .card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+      border: 1px solid var(--border);
+      padding: 24px;
+      border-radius: var(--rounded-lg);
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+      transform: translateY(-2px);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-item {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 10px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .stat-item:hover {
+      border-color: var(--accent);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 24px;
+      overflow-x: auto;
+      padding-bottom: 0;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 14px 16px;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      font-size: 14px;
+      position: relative;
+      bottom: -2px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .console {
+      background: #000;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 14px;
+      border-radius: 8px;
+      height: 280px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #86efac;
+      line-height: 1.5;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    .console::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .console::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.05);
+      border-radius: 3px;
+    }
+
+    .console::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 3px;
+    }
+
+    .console::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-light);
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .cart-item:hover {
+      border-color: var(--accent);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .cart-item-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .cart-item-qty {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .cart-item-price {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 16px;
+    }
+
+    .pix-container {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      margin: 16px 0;
+    }
+
+    .pix-qr {
+      background: white;
+      padding: 16px;
+      border-radius: 12px;
+      display: inline-block;
+      margin: 16px 0;
+    }
+
+    .pix-code {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      word-break: break-all;
+      font-size: 12px;
+      font-family: monospace;
+      margin: 12px 0;
+      color: var(--text-light);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    .notification {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      color: white;
+      padding: 14px 20px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn 0.3s ease;
+      z-index: 999;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notification.error {
+      background: linear-gradient(90deg, var(--danger), var(--danger-dark));
+    }
+
+    .notification.warning {
+      background: linear-gradient(90deg, var(--warning), var(--warning-dark));
+    }
+
+    .notification.info {
+      background: linear-gradient(90deg, var(--info), var(--info-dark));
+    }
+
+    @keyframes slideIn {
+      from { 
+        transform: translateX(400px); 
+        opacity: 0; 
+      }
+      to { 
+        transform: translateX(0); 
+        opacity: 1; 
+      }
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      padding: 28px;
+      border-radius: var(--rounded-lg);
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .table thead {
+      border-bottom: 2px solid var(--border);
+    }
+
+    .table th {
+      text-align: left;
+      padding: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .table tbody tr:hover {
+      background: rgba(255,255,255,0.02);
+    }
+
+    .alert {
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .alert.success {
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.3);
+      color: #86efac;
+    }
+
+    .alert.error {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #fca5a5;
+    }
+
+    .alert.warning {
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.3);
+      color: #fcd34d;
+    }
+
+    .alert.info {
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.3);
+      color: #93c5fd;
+    }
+
+    @media (max-width: 1024px) {
+      .container { 
+        flex-direction: column; 
+      }
+      .sidebar { 
+        width: 100%; 
+        position: static; 
+      }
+      .grid-2 { 
+        grid-template-columns: 1fr; 
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container { 
+        padding: 12px; 
+        gap: 12px; 
+      }
+      .header { 
+        flex-direction: column; 
+        align-items: flex-start; 
+        gap: 12px; 
+      }
+      .auth-container { 
+        padding: 24px; 
+      }
+      .grid-3 { 
+        grid-template-columns: repeat(2, 1fr); 
+      }
+      .grid-4 { 
+        grid-template-columns: repeat(2, 1fr); 
+      }
+      .card {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 8px;
+      }
+      .sidebar {
+        padding: 16px;
+      }
+      .auth-container {
+        padding: 16px;
+      }
+      .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .header {
+        padding: 16px;
+      }
+      .card {
+        padding: 12px;
+      }
+      .btn {
+        padding: 10px 12px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-container">
+      <div class="auth-header">
+        <div class="auth-logo"><img src="logo.png" alt="Logo"></div>
+        <h1>PAINEL PRO</h1>
+        <p>Sistema Completo de Gerenciamento</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" data-tab="login" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab-btn" data-tab="register" onclick="switchAuthTab('register')">Cadastro</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form class="auth-form active" id="loginForm" data-tab="login">
+        <div class="form-group">
+          <label class="form-label">📧 Email</label>
+          <input type="email" class="input" id="loginEmail" placeholder="seu@email.com" required>
+          <div class="error-msg" id="loginEmailError"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🔐 Senha</label>
+          <input type="password" class="input" id="loginPassword" placeholder="••••••••" required>
+          <div class="error-msg" id="loginPasswordError"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="loginBtn">🔓 Entrar</button>
+
+        <div class="divider">OU</div>
+
+        <button type="button" class="btn btn-discord" id="discordLoginBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.211.375-.444.864-.607 1.25a18.27 18.27 0 00-5.487 0c-.163-.386-.395-.875-.607-1.25a.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.873-1.295 1.226-1.994a.076.076 0 00-.042-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.294.075.075 0 01.078-.01c3.928 1.793 8.18 1.793 12.062 0a.075.075 0 01.079.009c.12.098.246.198.373.294a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.076.076 0 00-.041.107c.36.699.77 1.364 1.225 1.994a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.056c.5-4.506.8-8.9.191-13.257a.061.061 0 00-.031-.03zM8.02 15.33c-1.183 0-2.157-.965-2.157-2.156 0-1.193.964-2.157 2.157-2.157 1.193 0 2.157.964 2.157 2.157 0 1.191-.964 2.156-2.157 2.156zm7.975 0c-1.183 0-2.157-.965-2.157-2.156 0-1.193.964-2.157 2.157-2.157 1.193 0 2.157.964 2.157 2.157 0 1.191-.964 2.156-2.157 2.156z"/>
+          </svg>
+          Entrar com Discord
+        </button>
+
+        <div class="auth-link">
+          Não tem conta? <a onclick="switchAuthTab('register')">Cadastre-se aqui</a>
+        </div>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form class="auth-form" id="registerForm" data-tab="register">
+        <div class="form-group">
+          <label class="form-label">👤 Nome Completo</label>
+          <input type="text" class="input" id="regName" placeholder="Seu nome completo" required>
+          <div class="error-msg" id="regNameError"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">📧 Email</label>
+          <input type="email" class="input" id="regEmail" placeholder="seu@email.com" required>
+          <div class="error-msg" id="regEmailError"></div>
+          <div class="success-msg" id="regEmailSuccess"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🎮 ID do Discord</label>
+          <input type="text" class="input" id="regDiscordId" placeholder="Seu ID do Discord" required>
+          <div class="input-hint">Encontre em: Configurações do Usuário → Sobre Você</div>
+          <div class="error-msg" id="regDiscordError"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🔐 Senha</label>
+          <input type="password" class="input" id="regPassword" placeholder="••••••••" required>
+          <div class="input-hint">Mínimo 6 caracteres</div>
+          <div class="error-msg" id="regPasswordError"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">🔐 Confirmar Senha</label>
+          <input type="password" class="input" id="regPasswordConfirm" placeholder="••••••••" required>
+          <div class="error-msg" id="regPasswordConfirmError"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="registerBtn">✓ Criar Conta</button>
+
+        <div class="auth-link">
+          Já tem conta? <a onclick="switchAuthTab('login')">Faça login aqui</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANEL SCREEN -->
+  <div id="panelScreen" class="panel-screen">
+    <div class="container">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="logo">
+          <div class="logo-icon">🎮</div>
+          <div class="logo-text">
+            <h1>PAINEL PRO</h1>
+            <p>Sistema Completo</p>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-btn active" data-section="dashboard" onclick="navigateTo('dashboard')">📊 Dashboard</button>
+          <button class="nav-btn" data-section="produtos" onclick="navigateTo('produtos')">🛍️ Produtos</button>
+          <button class="nav-btn" data-section="carrinho" onclick="navigateTo('carrinho')">🛒 Carrinho</button>
+          <button class="nav-btn" data-section="bot" onclick="navigateTo('bot')">🤖 Bot</button>
+          <button class="nav-btn" data-section="relatorios" onclick="navigateTo('relatorios')">📈 Relatórios</button>
+          <button class="nav-btn" data-section="contas" onclick="navigateTo('contas')">👤 Contas</button>
+          <button class="nav-btn" data-section="configuracoes" onclick="navigateTo('configuracoes')">⚙️ Configurações</button>
+          <button class="nav-btn" data-section="logout" onclick="logout()">🚪 Sair</button>
+        </nav>
+
+        <div class="user-card" onclick="navigateTo('contas')">
+          <div class="user-avatar" id="userInitial">U</div>
+          <div class="user-info">
+            <p class="name" id="userName">Usuário</p>
+            <p class="role">Membro Premium</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main">
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="section active">
+          <div class="header">
+            <div class="header-title">
+              <h2>Dashboard</h2>
+              <p>Bem-vindo ao seu painel de controle</p>
+            </div>
+            <div class="header-actions">
+              <span class="badge success">🟢 Online</span>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-item">
+              <div class="stat-value">2,847</div>
+              <div class="stat-label">Usuários Ativos</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">R$ 12.5k</div>
+              <div class="stat-label">Receita Mês</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">94%</div>
+              <div class="stat-label">Uptime</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">156</div>
+              <div class="stat-label">Pedidos</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">42</div>
+              <div class="stat-label">Servidores</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">98%</div>
+              <div class="stat-label">Satisfação</div>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-title">📈 Atividade Mensal</div>
+              <canvas id="chartActivity" style="max-height: 300px;"></canvas>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🎯 Metas do Mês</div>
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="font-size: 14px; font-weight: 600;">Vendas</span>
+                    <span style="font-size: 14px; color: var(--accent); font-weight: 700;">75%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" style="width: 75%;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="font-size: 14px; font-weight: 600;">Usuários</span>
+                    <span style="font-size: 14px; color: var(--accent); font-weight: 700;">92%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" style="width: 92%;"></div>
+                  </div>
+                </div>
+                <div>
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="font-size: 14px; font-weight: 600;">Engajamento</span>
+                    <span style="font-size: 14px; color: var(--accent); font-weight: 700;">68%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" style="width: 68%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📋 Últimas Transações</div>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Cliente</th>
+                  <th>Produto</th>
+                  <th>Valor</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#001</td>
+                  <td>João Silva</td>
+                  <td>Servidor VIP</td>
+                  <td>R$ 99.90</td>
+                  <td><span class="badge success">✓ Concluído</span></td>
+                </tr>
+                <tr>
+                  <td>#002</td>
+                  <td>Maria Costa</td>
+                  <td>Premium Pass</td>
+                  <td>R$ 49.90</td>
+                  <td><span class="badge success">✓ Concluído</span></td>
+                </tr>
+                <tr>
+                  <td>#003</td>
+                  <td>Pedro Santos</td>
+                  <td>Boost</td>
+                  <td>R$ 29.90</td>
+                  <td><span class="badge warning">⏳ Pendente</span></td>
+                </tr>
+                <tr>
+                  <td>#004</td>
+                  <td>Ana Oliveira</td>
+                  <td>Servidor VIP</td>
+                  <td>R$ 99.90</td>
+                  <td><span class="badge success">✓ Concluído</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PRODUTOS -->
+        <section id="produtos" class="section">
+          <div class="header">
+            <div class="header-title">
+              <h2>Produtos</h2>
+              <p>Gerencie seus produtos e serviços</p>
+            </div>
+            <button class="btn btn-primary btn-small" onclick="showNotification('Funcionalidade em desenvolvimento', 'info')">➕ Novo Produto</button>
+          </div>
+
+          <div class="grid grid-3">
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                <div>
+                  <div class="card-title">Servidor VIP</div>
+                  <div class="card-subtitle">Acesso premium completo</div>
+                </div>
+                <span style="font-size: 32px;">🖥️</span>
+              </div>
+              <div style="margin: 14px 0; padding: 14px; background: rgba(255,255,255,0.02); border-radius: 8px;">
+                <div style="font-size: 26px; font-weight: 800; color: var(--accent);">R$ 99.90</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Por mês</div>
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 14px;">
+                <button class="btn btn-primary btn-small" style="flex: 1; padding: 8px;">Editar</button>
+                <button class="btn btn-danger btn-small" style="flex: 1; padding: 8px;">Remover</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                <div>
+                  <div class="card-title">Premium Pass</div>
+                  <div class="card-subtitle">Recursos extras</div>
+                </div>
+                <span style="font-size: 32px;">⭐</span>
+              </div>
+              <div style="margin: 14px 0; padding: 14px; background: rgba(255,255,255,0.02); border-radius: 8px;">
+                <div style="font-size: 26px; font-weight: 800; color: var(--accent);">R$ 49.90</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Por mês</div>
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 14px;">
+                <button class="btn btn-primary btn-small" style="flex: 1; padding: 8px;">Editar</button>
+                <button class="btn btn-danger btn-small" style="flex: 1; padding: 8px;">Remover</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                <div>
+                  <div class="card-title">Boost</div>
+                  <div class="card-subtitle">Aumento temporário</div>
+                </div>
+                <span style="font-size: 32px;">🚀</span>
+              </div>
+              <div style="margin: 14px 0; padding: 14px; background: rgba(255,255,255,0.02); border-radius: 8px;">
+                <div style="font-size: 26px; font-weight: 800; color: var(--accent);">R$ 29.90</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Único</div>
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 14px;">
+                <button class="btn btn-primary btn-small" style="flex: 1; padding: 8px;">Editar</button>
+                <button class="btn btn-danger btn-small" style="flex: 1; padding: 8px;">Remover</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                <div>
+                  <div class="card-title">Suporte 24/7</div>
+                  <div class="card-subtitle">Atendimento prioritário</div>
+                </div>
+                <span style="font-size: 32px;">💬</span>
+              </div>
+              <div style="margin: 14px 0; padding: 14px; background: rgba(255,255,255,0.02); border-radius: 8px;">
+                <div style="font-size: 26px; font-weight: 800; color: var(--accent);">R$ 19.90</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Por mês</div>
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 14px;">
+                <button class="btn btn-primary btn-small" style="flex: 1; padding: 8px;">Editar</button>
+                <button class="btn btn-danger btn-small" style="flex: 1; padding: 8px;">Remover</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                <div>
+                  <div class="card-title">API Access</div>
+                  <div class="card-subtitle">Integração completa</div>
+                </div>
+                <span style="font-size: 32px;">🔌</span>
+              </div>
+              <div style="margin: 14px 0; padding: 14px; background: rgba(255,255,255,0.02); border-radius: 8px;">
+                <div style="font-size: 26px; font-weight: 800; color: var(--accent);">R$ 79.90</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Por mês</div>
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 14px;">
+                <button class="btn btn-primary btn-small" style="flex: 1; padding: 8px;">Editar</button>
+                <button class="btn btn-danger btn-small" style="flex: 1; padding: 8px;">Remover</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                <div>
+                  <div class="card-title">White Label</div>
+                  <div class="card-subtitle">Solução customizada</div>
+                </div>
+                <span style="font-size: 32px;">🎨</span>
+              </div>
+              <div style="margin: 14px 0; padding: 14px; background: rgba(255,255,255,0.02); border-radius: 8px;">
+                <div style="font-size: 26px; font-weight: 800; color: var(--accent);">R$ 199.90</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Por mês</div>
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 14px;">
+                <button class="btn btn-primary btn-small" style="flex: 1; padding: 8px;">Editar</button>
+                <button class="btn btn-danger btn-small" style="flex: 1; padding: 8px;">Remover</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARRINHO -->
+        <section id="carrinho" class="section">
+          <div class="header">
+            <div class="header-title">
+              <h2>Carrinho de Compras</h2>
+              <p>Itens pendentes de compra</p>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-title">🛒 Itens do Carrinho</div>
+              <div style="margin-top: 16px;" id="cartItems">
+                <div class="cart-item">
+                  <div>
+                    <div class="cart-item-name">Servidor VIP</div>
+                    <div class="cart-item-qty">Quantidade: 1</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="cart-item-price">R$ 99.90</div>
+                    <button class="btn btn-danger btn-small" onclick="removeFromCart(0)">✕</button>
+                  </div>
+                </div>
+
+                <div class="cart-item">
+                  <div>
+                    <div class="cart-item-name">Premium Pass</div>
+                    <div class="cart-item-qty">Quantidade: 2</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="cart-item-price">R$ 99.80</div>
+                    <button class="btn btn-danger btn-small" onclick="removeFromCart(1)">✕</button>
+                  </div>
+                </div>
+
+                <div class="cart-item">
+                  <div>
+                    <div class="cart-item-name">Boost</div>
+                    <div class="cart-item-qty">Quantidade: 3</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="cart-item-price">R$ 89.70</div>
+                    <button class="btn btn-danger btn-small" onclick="removeFromCart(2)">✕</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">💳 Resumo do Pedido</div>
+              <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+                  <span style="color: var(--text-muted);">Subtotal</span>
+                  <span style="font-weight: 600;" id="subtotal">R$ 289.40</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+                  <span style="color: var(--text-muted);">Frete</span>
+                  <span style="font-weight: 600;">Grátis</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+                  <span style="color: var(--text-muted);">Desconto (10%)</span>
+                  <span style="font-weight: 600; color: var(--accent);">-R$ 28.94</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 12px; background: rgba(16,185,129,0.1); border-radius: 8px;">
+                  <span style="font-weight: 600;">Total</span>
+                  <span style="font-weight: 800; color: var(--accent); font-size: 18px;" id="total">R$ 260.46</span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Método de Pagamento</label>
+                  <select class="input" id="paymentMethod" onchange="updatePaymentMethod()">
+                    <option value="pix">📱 PIX</option>
+                    <option value="card">💳 Cartão de Crédito</option>
+                    <option value="transfer">🏦 Transferência Bancária</option>
+                    <option value="boleto">📄 Boleto</option>
+                  </select>
+                </div>
+
+                <button class="btn btn-primary" id="checkoutBtn" onclick="processCheckout()">Finalizar Compra</button>
+                <button class="btn btn-secondary" onclick="navigateTo('produtos')">Continuar Comprando</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PIX MODAL -->
+          <div id="pixModal" style="display: none; margin-top: 20px;">
+            <div class="card">
+              <div class="card-title">📱 Pagamento via PIX</div>
+              <div class="pix-container">
+                <p style="color: var(--text-muted); margin: 0 0 16px;">Escaneie o código QR abaixo com seu celular</p>
+                <div class="pix-qr">
+                  <svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="200" height="200" fill="white"/>
+                    <rect x="10" y="10" width="30" height="30" fill="black"/>
+                    <rect x="50" y="10" width="30" height="30" fill="black"/>
+                    <rect x="90" y="10" width="30" height="30" fill="black"/>
+                    <rect x="130" y="10" width="30" height="30" fill="black"/>
+                    <rect x="170" y="10" width="20" height="30" fill="black"/>
+                    <rect x="10" y="50" width="30" height="30" fill="black"/>
+                    <rect x="50" y="50" width="30" height="30" fill="white"/>
+                    <rect x="90" y="50" width="30" height="30" fill="black"/>
+                    <rect x="130" y="50" width="30" height="30" fill="white"/>
+                    <rect x="170" y="50" width="20" height="30" fill="black"/>
+                    <rect x="10" y="90" width="30" height="30" fill="black"/>
+                    <rect x="50" y="90" width="30" height="30" fill="black"/>
+                    <rect x="90" y="90" width="30" height="30" fill="black"/>
+                    <rect x="130" y="90" width="30" height="30" fill="black"/>
+                    <rect x="170" y="90" width="20" height="30" fill="black"/>
+                    <rect x="10" y="130" width="30" height="30" fill="black"/>
+                    <rect x="50" y="130" width="30" height="30" fill="white"/>
+                    <rect x="90" y="130" width="30" height="30" fill="white"/>
+                    <rect x="130" y="130" width="30" height="30" fill="white"/>
+                    <rect x="170" y="130" width="20" height="30" fill="black"/>
+                    <rect x="10" y="170" width="30" height="20" fill="black"/>
+                    <rect x="50" y="170" width="30" height="20" fill="black"/>
+                    <rect x="90" y="170" width="30" height="20" fill="black"/>
+                    <rect x="130" y="170" width="30" height="20" fill="black"/>
+                    <rect x="170" y="170" width="20" height="20" fill="black"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Código PIX Copia e Cola</label>
+                <div class="pix-code" id="pixCode">00020126580014br.gov.bcb.pix0136xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx520400005303986540510.005802BR5913PAINEL PRO6009SAO PAULO62410503***63047B5D</div>
+              </div>
+
+              <div style="display: flex; gap: 8px; margin-top: 16px;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="copyPixCode()">📋 Copiar Código</button>
+                <button class="btn btn-primary" style="flex: 1;" onclick="confirmPayment()">✓ Paguei</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOT -->
+        <section id="bot" class="section">
+          <div class="header">
+            <div class="header-title">
+              <h2>Painel do Bot</h2>
+              <p>Controle e monitoramento em tempo real</p>
+            </div>
+            <span class="badge success" id="botStatusBadge">🟢 Online</span>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-title">🖥️ Console em Tempo Real</div>
+              <div class="console" id="botConsole"></div>
+              <div style="display: flex; gap: 8px; margin-top: 14px;">
+                <button class="btn btn-primary btn-small" id="botStart" style="flex: 1;" onclick="startBot()">▶️ Iniciar</button>
+                <button class="btn btn-warning btn-small" id="botRestart" style="flex: 1;" onclick="restartBot()">🔄 Reiniciar</button>
+                <button class="btn btn-danger btn-small" id="botStop" style="flex: 1;" onclick="stopBot()">⏹️ Parar</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">⚙️ Configuração do Bot</div>
+              <div class="form-group">
+                <label class="form-label">🔑 Token do Bot</label>
+                <input type="password" class="input" id="botToken" placeholder="Cole seu token aqui">
+                <div class="error-msg" id="botTokenError"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">🏠 ID do Servidor</label>
+                <input class="input" id="botGuild" placeholder="ID do servidor Discord">
+                <div class="error-msg" id="botGuildError"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">📝 Prefixo de Comando</label>
+                <input class="input" id="botPrefix" placeholder="Ex: !" value="!">
+              </div>
+              <button class="btn btn-primary" id="botVerify" style="width: 100%; justify-content: center;" onclick="verifyBotCredentials()">✓ Verificar Credenciais</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 20px;">
+            <div class="card-title">📊 Estatísticas do Bot</div>
+            <div class="grid grid-4">
+              <div class="stat-item">
+                <div class="stat-value" id="botUptime">99.8%</div>
+                <div class="stat-label">Uptime</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="botServers">42</div>
+                <div class="stat-label">Servidores</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="botUsers">15.2k</div>
+                <div class="stat-label">Usuários</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value" id="botCommands">128</div>
+                <div class="stat-label">Comandos</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RELATÓRIOS -->
+        <section id="relatorios" class="section">
+          <div class="header">
+            <div class="header-title">
+              <h2>Relatórios</h2>
+              <p>Análise de dados e métricas</p>
+            </div>
+            <button class="btn btn-primary btn-small" onclick="exportReport()">📥 Exportar</button>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-title">📊 Vendas por Período</div>
+              <canvas id="chartSales" style="max-height: 300px;"></canvas>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🎯 Conversão de Clientes</div>
+              <canvas id="chartConversion" style="max-height: 300px;"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">💰 Receita Detalhada</div>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Período</th>
+                  <th>Vendas</th>
+                  <th>Receita</th>
+                  <th>Crescimento</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Janeiro</td>
+                  <td>45</td>
+                  <td>R$ 3.450,00</td>
+                  <td>+12%</td>
+                  <td><span class="badge success">✓ Positivo</span></td>
+                </tr>
+                <tr>
+                  <td>Fevereiro</td>
+                  <td>52</td>
+                  <td>R$ 4.120,00</td>
+                  <td>+19%</td>
+                  <td><span class="badge success">✓ Positivo</span></td>
+                </tr>
+                <tr>
+                  <td>Março</td>
+                  <td>38</td>
+                  <td>R$ 2.890,00</td>
+                  <td>-27%</td>
+                  <td><span class="badge danger">✗ Negativo</span></td>
+                </tr>
+                <tr>
+                  <td>Abril</td>
+                  <td>61</td>
+                  <td>R$ 5.340,00</td>
+                  <td>+85%</td>
+                  <td><span class="badge success">✓ Positivo</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- CONTAS -->
+        <section id="contas" class="section">
+          <div class="header">
+            <div class="header-title">
+              <h2>Minha Conta</h2>
+              <p>Gerencie suas informações pessoais</p>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="perfil" onclick="switchTab('perfil')">Perfil</button>
+            <button class="tab-btn" data-tab="seguranca" onclick="switchTab('seguranca')">Segurança</button>
+            <button class="tab-btn" data-tab="preferencias" onclick="switchTab('preferencias')">Preferências</button>
+          </div>
+
+          <div class="tab-content active" data-tab="perfil">
+            <div class="card">
+              <div class="card-title">Informações da Conta</div>
+              <div style="display: flex; gap: 16px; margin-bottom: 24px; align-items: center;">
+                <div class="user-avatar" style="width: 80px; height: 80px; font-size: 32px;" id="profileAvatar">U</div>
+                <div>
+                  <div style="font-weight: 700; font-size: 18px;" id="profileName">Usuário</div>
+                  <div style="font-size: 14px; color: var(--text-muted);" id="profileEmail">usuario@email.com</div>
+                  <div style="font-size: 12px; color: var(--accent); margin-top: 4px;">✓ Email Verificado</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Nome Completo</label>
+                <input class="input" id="profileNameInput" readonly>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input class="input" id="profileEmailInput" type="email" readonly>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">ID do Discord</label>
+                <input class="input" id="profileDiscordInput" readonly>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Data de Cadastro</label>
+                <input class="input" id="profileDateInput" readonly>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Plano Atual</label>
+                <input class="input" value="Premium" readonly style="border-color: var(--accent); background: rgba(16,185,129,0.1);">
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-content" data-tab="seguranca">
+            <div class="card">
+              <div class="card-title">Segurança da Conta</div>
+              <div style="margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                  <div>
+                    <div style="font-weight: 600; font-size: 14px;">Alterar Senha</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Atualize sua senha regularmente</div>
+                  </div>
+                  <button class="btn btn-primary btn-small" onclick="openChangePassword()">Alterar</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                  <div>
+                    <div style="font-weight: 600; font-size: 14px;">Autenticação de Dois Fatores</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Adicione camada extra de segurança</div>
+                  </div>
+                  <button class="btn btn-secondary btn-small" onclick="showNotification('Funcionalidade em desenvolvimento', 'info')">Ativar</button>
+                </div>
+              </div>
+
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <div style="font-weight: 600; font-size: 14px;">Sessões Ativas</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Você tem 1 sessão ativa</div>
+                  </div>
+                  <button class="btn btn-secondary btn-small" onclick="showNotification('Funcionalidade em desenvolvimento', 'info')">Gerenciar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+              <div class="card-title" style="color: var(--danger);">Zona de Perigo</div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 600; font-size: 14px;">Sair de Todas as Contas</div>
+                  <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Desconecte de todos os dispositivos</div>
+                </div>
+                <button class="btn btn-danger btn-small" onclick="logoutAll()">Sair Tudo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-content" data-tab="preferencias">
+            <div class="card">
+              <div class="card-title">Notificações por Email</div>
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                  <div>
+                    <div style="font-weight: 600; font-size: 14px;">📧 Emails de Vendas</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Receba notificações de novas vendas</div>
+                  </div>
+                  <input type="checkbox" checked style="width: 20px; height: 20px; cursor: pointer;">
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                  <div>
+                    <div style="font-weight: 600; font-size: 14px;">🚨 Alertas do Sistema</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Notificações de erros e problemas</div>
+                  </div>
+                  <input type="checkbox" checked style="width: 20px; height: 20px; cursor: pointer;">
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                  <div>
+                    <div style="font-weight: 600; font-size: 14px;">📊 Resumo Semanal</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Relatório semanal de atividades</div>
+                  </div>
+                  <input type="checkbox" style="width: 20px; height: 20px; cursor: pointer;">
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                  <div>
+                    <div style="font-weight: 600; font-size: 14px;">💬 Notificações de Mensagens</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Alertas quando receber mensagens importantes</div>
+                  </div>
+                  <input type="checkbox" checked style="width: 20px; height: 20px; cursor: pointer;">
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <div style="font-weight: 600; font-size: 14px;">🔐 Alertas de Segurança</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Notificações de atividades suspeitas</div>
+                  </div>
+                  <input type="checkbox" checked style="width: 20px; height: 20px; cursor: pointer;">
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+              <div class="card-title">Preferências de Idioma e Região</div>
+              <div class="form-group">
+                <label class="form-label">Idioma</label>
+                <select class="input" style="cursor: pointer;">
+                  <option selected>Português (Brasil)</option>
+                  <option>English (US)</option>
+                  <option>Español</option>
+                  <option>Français</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Fuso Horário</label>
+                <select class="input" style="cursor: pointer;">
+                  <option selected>(UTC-03:00) Brasília</option>
+                  <option>(UTC-05:00) Hora de Verão de Brasília</option>
+                  <option>(UTC+00:00) UTC</option>
+                  <option>(UTC+01:00) Europa Central</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Formato de Data</label>
+                <select class="input" style="cursor: pointer;">
+                  <option selected>DD/MM/YYYY</option>
+                  <option>MM/DD/YYYY</option>
+                  <option>YYYY-MM-DD</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px;">
+              <div class="card-title">Tema e Aparência</div>
+              <div style="margin-bottom: 20px;">
+                <label class="form-label" style="margin-bottom: 12px; display: block;">Tema da Interface</label>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn btn-primary btn-small" style="flex: 1;">🌙 Escuro (Atual)</button>
+                  <button class="btn btn-secondary btn-small" style="flex: 1; cursor: pointer;" onclick="showNotification('Tema claro em desenvolvimento', 'info')">☀️ Claro</button>
+                  <button class="btn btn-secondary btn-small" style="flex: 1; cursor: pointer;" onclick="showNotification('Tema automático em desenvolvimento', 'info')">🔄 Automático</button>
+                </div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+                <div>
+                  <div style="font-weight: 600; font-size: 14px;">Compactar Interface</div>
+                  <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Reduzir espaçamento entre elementos</div>
+                </div>
+                <input type="checkbox" style="width: 20px; height: 20px; cursor: pointer;">
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 600; font-size: 14px;">Animações</div>
+                  <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Habilitar efeitos visuais</div>
+                </div>
+                <input type="checkbox" checked style="width: 20px; height: 20px; cursor: pointer;">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONFIGURAÇÕES -->
+        <section id="configuracoes" class="section">
+          <div class="header">
+            <div class="header-title">
+              <h2>Configurações</h2>
+              <p>Personalize sua experiência</p>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <div class="card-title">🌐 Configurações Gerais</div>
+              <div class="form-group">
+                <label class="form-label">Nome da Empresa</label>
+                <input class="input" value="Painel Pro">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email de Contato</label>
+                <input class="input" type="email" value="contato@painel.com">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Telefone</label>
+                <input class="input" value="(11) 99999-9999">
+              </div>
+              <button class="btn btn-primary" style="width: 100%; justify-content: center;">💾 Salvar Alterações</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title">🔔 Notificações</div>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-weight: 500;">Notificações por Email</span>
+                  <input type="checkbox" checked style="width: 20px; height: 20px; cursor: pointer;">
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-weight: 500;">Notificações do Sistema</span>
+                  <input type="checkbox" checked style="width: 20px; height: 20px; cursor: pointer;">
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-weight: 500;">Alertas de Segurança</span>
+                  <input type="checkbox" checked style="width: 20px; height: 20px; cursor: pointer;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📋 Informações do Sistema</div>
+            <table class="table">
+              <tbody>
+                <tr>
+                  <td style="font-weight: 600;">Versão do Sistema</td>
+                  <td>2.1.0</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 600;">Última Atualização</td>
+                  <td>27 de Novembro de 2025</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 600;">Status do Servidor</td>
+                  <td><span class="badge success">🟢 Online</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight: 600;">Banco de Dados</td>
+                  <td><span class="badge success">✓ Conectado</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ===== CONFIGURAÇÕES DISCORD OAUTH2 =====
+    const DISCORD_CLIENT_ID = '1410465613507330219';
+    const REDIRECT_URI = 'https://pixelstoreteste.netlify.app/';
+    const DISCORD_SCOPES = 'identify email guilds';
+
+    // ===== ESTADO GLOBAL =====
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+    let botLogs = [];
+    let cartItems = [
+      { name: 'Servidor VIP', qty: 1, price: 99.90 },
+      { name: 'Premium Pass', qty: 2, price: 49.90 },
+      { name: 'Boost', qty: 3, price: 29.90 }
+    ];
+
+    // ===== INICIALIZAÇÃO =====
+    document.addEventListener('DOMContentLoaded', () => {
+      if (currentUser) {
+        showPanel();
+        initCharts();
+        initBotConsole();
+      } else {
+        showAuth();
+      }
+    });
+
+    // ===== AUTENTICAÇÃO =====
+    function switchAuthTab(tab) {
+      document.querySelectorAll('.auth-tab-btn').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+      document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+      document.getElementById(`${tab}Form`).classList.add('active');
+      clearAuthErrors();
+    }
+
+    function clearAuthErrors() {
+      document.querySelectorAll('.error-msg').forEach(e => e.textContent = '');
+      document.querySelectorAll('.success-msg').forEach(e => e.textContent = '');
+      document.querySelectorAll('.input').forEach(i => i.classList.remove('error', 'success'));
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearAuthErrors();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      const user = users.find(u => u.email === email && u.password === password);
+      if (user) {
+        currentUser = user;
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        showPanel();
+        initCharts();
+        initBotConsole();
+      } else {
+        document.getElementById('loginEmailError').innerHTML = '❌ Email ou senha incorretos';
+        document.getElementById('loginEmail').classList.add('error');
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearAuthErrors();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const discordId = document.getElementById('regDiscordId').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+
+      let hasError = false;
+
+      if (!name) {
+        document.getElementById('regNameError').innerHTML = '❌ Nome é obrigatório';
+        document.getElementById('regName').classList.add('error');
+        hasError = true;
+      }
+
+      if (users.some(u => u.email === email)) {
+        document.getElementById('regEmailError').innerHTML = '❌ Este email já está cadastrado';
+        document.getElementById('regEmail').classList.add('error');
+        hasError = true;
+      } else if (!email) {
+        document.getElementById('regEmailError').innerHTML = '❌ Email é obrigatório';
+        document.getElementById('regEmail').classList.add('error');
+        hasError = true;
+      } else {
+        document.getElementById('regEmailSuccess').innerHTML = '✓ Email disponível';
+        document.getElementById('regEmail').classList.add('success');
+      }
+
+      if (!discordId) {
+        document.getElementById('regDiscordError').innerHTML = '❌ ID do Discord é obrigatório';
+        document.getElementById('regDiscordId').classList.add('error');
+        hasError = true;
+      }
+
+      if (password.length < 6) {
+        document.getElementById('regPasswordError').innerHTML = '❌ Mínimo 6 caracteres';
+        document.getElementById('regPassword').classList.add('error');
+        hasError = true;
+      }
+
+      if (password !== passwordConfirm) {
+        document.getElementById('regPasswordConfirmError').innerHTML = '❌ Senhas não coincidem';
+        document.getElementById('regPasswordConfirm').classList.add('error');
+        hasError = true;
+      }
+
+      if (!hasError) {
+        const newUser = {
+          id: Date.now(),
+          name,
+          email,
+          discordId,
+          password,
+          createdAt: new Date().toLocaleDateString('pt-BR')
+        };
+        users.push(newUser);
+        localStorage.setItem('users', JSON.stringify(users));
+        currentUser = newUser;
+        localStorage.setItem('currentUser', JSON.stringify(newUser));
+        showNotification('✓ Conta criada com sucesso!', 'success');
+        showPanel();
+        initCharts();
+        initBotConsole();
+      }
+    });
+
+    document.getElementById('discordLoginBtn').addEventListener('click', () => {
+      const authUrl = `https://discord.com/api/oauth2/authorize?client_id=${DISCORD_CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=code&scope=${DISCORD_SCOPES}`;
+      window.location.href = authUrl;
+    });
+
+    // ===== PAINEL =====
+    function showAuth() {
+      document.getElementById('authScreen').style.display = 'flex';
+      document.getElementById('panelScreen').classList.remove('active');
+    }
+
+    function showPanel() {
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('panelScreen').classList.add('active');
+      updateUserInfo();
+    }
+
+    function updateUserInfo() {
+      if (currentUser) {
+        document.getElementById('userName').textContent = currentUser.name;
+        document.getElementById('userInitial').textContent = currentUser.name.charAt(0).toUpperCase();
+        document.getElementById('profileName').textContent = currentUser.name;
+        document.getElementById('profileEmail').textContent = currentUser.email;
+        document.getElementById('profileAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+        document.getElementById('profileNameInput').value = currentUser.name;
+        document.getElementById('profileEmailInput').value = currentUser.email;
+        document.getElementById('profileDiscordInput').value = currentUser.discordId;
+        document.getElementById('profileDateInput').value = currentUser.createdAt;
+      }
+    }
+
+    // ===== NAVEGAÇÃO =====
+    function navigateTo(section) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`[data-section="${section}"]`).classList.add('active');
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(section).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tab) {
+      // Remove active de todos os botões
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      // Remove active de todos os conteúdos
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      
+      // Adiciona active ao botão correto
+      const activeBtn = document.querySelector(`[data-tab="${tab}"].tab-btn`);
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+      }
+      
+      // Adiciona active ao conteúdo correto
+      const tabContent = document.querySelector(`[data-tab="${tab}"].tab-content`);
+      if (tabContent) {
+        tabContent.classList.add('active');
+      }
+    }
+
+    // ===== GRÁFICOS =====
+    function initCharts() {
+      const ctxActivity = document.getElementById('chartActivity');
+      if (ctxActivity) {
+        new Chart(ctxActivity, {
+          type: 'line',
+          data: {
+            labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+            datasets: [{
+              label: 'Atividade',
+              data: [120, 190, 150, 200, 220, 180, 240, 260, 200, 280, 300, 320],
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16,185,129,0.1)',
+              tension: 0.4,
+              fill: true,
+              pointRadius: 5,
+              pointBackgroundColor: '#10b981',
+              pointBorderColor: '#fff',
+              pointBorderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+              x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+            }
+          }
+        });
+      }
+
+      const ctxSales = document.getElementById('chartSales');
+      if (ctxSales) {
+        new Chart(ctxSales, {
+          type: 'bar',
+          data: {
+            labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'],
+            datasets: [{
+              label: 'Vendas',
+              data: [12, 19, 8, 15, 22, 18, 25],
+              backgroundColor: 'rgba(16,185,129,0.5)',
+              borderColor: '#10b981',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } }
+            }
+          }
+        });
+      }
+
+      const ctxConversion = document.getElementById('chartConversion');
+      if (ctxConversion) {
+        new Chart(ctxConversion, {
+          type: 'doughnut',
+          data: {
+            labels: ['Convertidos', 'Não Convertidos'],
+            datasets: [{
+              data: [65, 35],
+              backgroundColor: ['#10b981', 'rgba(255,255,255,0.1)'],
+              borderColor: ['#059669', 'rgba(255,255,255,0.2)'],
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } }
+          }
+        });
+      }
+    }
+
+    // ===== BOT CONSOLE =====
+    async function initBotConsole() {
+      botLogs = [];
+      addBotLog('🤖 Bot Console Iniciado');
+      addBotLog('Aguardando credenciais...');
+      
+      // Buscar logs existentes do servidor
+      try {
+        const response = await fetch('/api/bot/logs');
+        const data = await response.json();
+        if (data.logs && data.logs.length > 0) {
+          botLogs = data.logs;
+          document.getElementById('botConsole').textContent = botLogs.join('\n');
+          document.getElementById('botConsole').scrollTop = document.getElementById('botConsole').scrollHeight;
+        }
+      } catch (error) {
+        console.error('Erro ao carregar logs:', error);
+      }
+    }
+
+    function addBotLog(msg) {
+      const time = new Date().toLocaleTimeString();
+      botLogs.push(`[${time}] ${msg}`);
+      if (botLogs.length > 100) botLogs.shift();
+      document.getElementById('botConsole').textContent = botLogs.join('\n');
+      document.getElementById('botConsole').scrollTop = document.getElementById('botConsole').scrollHeight;
+    }
+
+    async function startBot() {
+      const token = document.getElementById('botToken').value.trim();
+      const guildId = document.getElementById('botGuild').value.trim();
+      
+      if (!token || !guildId) {
+        showNotification('❌ Token e ID do servidor são obrigatórios', 'danger');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/bot/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, guildId })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('botStatusBadge').textContent = '🟢 Online';
+          document.getElementById('botStatusBadge').classList.add('success');
+          showNotification('✓ Bot iniciado com sucesso!', 'success');
+          updateBotLogs();
+        } else {
+          showNotification(`❌ Erro: ${data.message}`, 'danger');
+          updateBotLogs();
+        }
+      } catch (error) {
+        showNotification(`❌ Erro ao conectar: ${error.message}`, 'danger');
+        addBotLog(`❌ Erro: ${error.message}`);
+      }
+    }
+
+    async function restartBot() {
+      try {
+        const response = await fetch('/api/bot/restart', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          showNotification('✓ Bot reiniciado!', 'success');
+          updateBotLogs();
+        } else {
+          showNotification(`❌ Erro: ${data.message}`, 'danger');
+          updateBotLogs();
+        }
+      } catch (error) {
+        showNotification(`❌ Erro ao reiniciar: ${error.message}`, 'danger');
+      }
+    }
+
+    async function stopBot() {
+      try {
+        const response = await fetch('/api/bot/stop', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          document.getElementById('botStatusBadge').textContent = '🔴 Offline';
+          document.getElementById('botStatusBadge').classList.remove('success');
+          showNotification('✓ Bot parado!', 'warning');
+          updateBotLogs();
+        } else {
+          showNotification(`❌ Erro: ${data.message}`, 'danger');
+          updateBotLogs();
+        }
+      } catch (error) {
+        showNotification(`❌ Erro ao parar: ${error.message}`, 'danger');
+      }
+    }
+
+    async function updateBotLogs() {
+      try {
+        const response = await fetch('/api/bot/logs');
+        const data = await response.json();
+        botLogs = data.logs;
+        document.getElementById('botConsole').textContent = botLogs.join('\n');
+        document.getElementById('botConsole').scrollTop = document.getElementById('botConsole').scrollHeight;
+      } catch (error) {
+        console.error('Erro ao atualizar logs:', error);
+      }
+    }
+
+    async function verifyBotCredentials() {
+      const token = document.getElementById('botToken').value.trim();
+      const guild = document.getElementById('botGuild').value.trim();
+      clearAuthErrors();
+
+      if (!token) {
+        document.getElementById('botTokenError').innerHTML = '❌ Token é obrigatório';
+        document.getElementById('botToken').classList.add('error');
+        return;
+      }
+
+      if (!guild) {
+        document.getElementById('botGuildError').innerHTML = '❌ ID do servidor é obrigatório';
+        document.getElementById('botGuild').classList.add('error');
+        return;
+      }
+
+      if (token.length < 20) {
+        document.getElementById('botTokenError').innerHTML = '❌ Token inválido';
+        document.getElementById('botToken').classList.add('error');
+        return;
+      }
+
+      try {
+        addBotLog(`🔐 Verificando credenciais...`);
+        addBotLog(`🔍 Conectando ao servidor Discord...`);
+        
+        const response = await fetch('/api/bot/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, guildId: guild })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          // Aguardar um pouco para o bot conectar
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          
+          // Buscar informações do servidor
+          const infoResponse = await fetch('/api/bot/server-info');
+          const infoData = await infoResponse.json();
+          
+          if (infoData.success) {
+            const serverData = infoData.data;
+            addBotLog(`✓ Membros do servidor: ${serverData.members}`);
+            addBotLog(`✓ Canais: ${serverData.channels}`);
+            addBotLog(`✓ Cargos: ${serverData.roles}`);
+            addBotLog(`✓ Usuários online: ${serverData.online}`);
+            addBotLog(`🟢 Bot conectado e sincronizado!`);
+            
+            updateDashboardWithServerData(serverData);
+            document.getElementById('botStatusBadge').textContent = '🟢 Online';
+            document.getElementById('botStatusBadge').classList.add('success');
+            showNotification('✓ Credenciais verificadas e dados sincronizados!', 'success');
+          }
+          
+          updateBotLogs();
+        } else {
+          addBotLog(`❌ Erro: ${data.message}`);
+          showNotification(`❌ Erro: ${data.message}`, 'danger');
+          updateBotLogs();
+        }
+      } catch (error) {
+        addBotLog(`❌ Erro: ${error.message}`);
+        showNotification(`❌ Erro ao conectar: ${error.message}`, 'danger');
+        updateBotLogs();
+      }
+    }
+
+    function updateDashboardWithServerData(data) {
+      // Atualizar estatísticas do dashboard
+      const stats = document.querySelectorAll('.stat-value');
+      if (stats.length >= 4) {
+        stats[0].textContent = data.members.toLocaleString('pt-BR');
+        stats[1].textContent = `R$ ${(data.members * 4.4).toFixed(2)}`;
+        stats[2].textContent = '99%';
+        stats[3].textContent = data.channels;
+      }
+      
+      // Atualizar estatísticas do bot
+      document.getElementById('botUptime').textContent = '99.9%';
+      document.getElementById('botServers').textContent = '1';
+      document.getElementById('botUsers').textContent = (data.members / 1000).toFixed(1) + 'k';
+      document.getElementById('botCommands').textContent = Math.floor(Math.random() * 50) + 100;
+      
+      // Salvar dados no localStorage
+      localStorage.setItem('botServerData', JSON.stringify(data));
+    }
+
+    // ===== CARRINHO =====
+    function removeFromCart(index) {
+      cartItems.splice(index, 1);
+      updateCart();
+      showNotification('✓ Item removido do carrinho', 'success');
+    }
+
+    function updateCart() {
+      let html = '';
+      cartItems.forEach((item, index) => {
+        html += `
+          <div class="cart-item">
+            <div>
+              <div class="cart-item-name">${item.name}</div>
+              <div class="cart-item-qty">Quantidade: ${item.qty}</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div class="cart-item-price">R$ ${(item.price * item.qty).toFixed(2)}</div>
+              <button class="btn btn-danger btn-small" onclick="removeFromCart(${index})">✕</button>
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('cartItems').innerHTML = html;
+      updateCartSummary();
+    }
+
+    function updateCartSummary() {
+      const subtotal = cartItems.reduce((acc, item) => acc + (item.price * item.qty), 0);
+      const discount = subtotal * 0.1;
+      const total = subtotal - discount;
+      document.getElementById('subtotal').textContent = `R$ ${subtotal.toFixed(2)}`;
+      document.getElementById('total').textContent = `R$ ${total.toFixed(2)}`;
+    }
+
+    function updatePaymentMethod() {
+      document.getElementById('pixModal').style.display = 'none';
+    }
+
+    function processCheckout() {
+      const method = document.getElementById('paymentMethod').value;
+      if (method === 'pix') {
+        document.getElementById('pixModal').style.display = 'block';
+      } else {
+        showNotification('Método de pagamento em desenvolvimento', 'info');
+      }
+    }
+
+    function copyPixCode() {
+      const code = document.getElementById('pixCode').textContent;
+      navigator.clipboard.writeText(code);
+      showNotification('✓ Código PIX copiado!', 'success');
+    }
+
+    function confirmPayment() {
+      document.getElementById('pixModal').style.display = 'none';
+      cartItems = [];
+      updateCart();
+      showNotification('✓ Pagamento confirmado! Obrigado pela compra!', 'success');
+    }
+
+    // ===== UTILITÁRIOS =====
+    function showNotification(msg, type = 'success') {
+      const notif = document.createElement('div');
+      notif.className = `notification ${type}`;
+      notif.textContent = msg;
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 3000);
+    }
+
+    function openChangePassword() {
+      showNotification('Funcionalidade em desenvolvimento', 'info');
+    }
+
+    function exportReport() {
+      showNotification('✓ Relatório exportado com sucesso!', 'success');
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('currentUser');
+      showNotification('✓ Desconectado com sucesso', 'success');
+      setTimeout(() => {
+        showAuth();
+        document.getElementById('loginForm').reset();
+      }, 500);
+    }
+
+    function logoutAll() {
+      currentUser = null;
+      localStorage.removeItem('currentUser');
+      showNotification('✓ Desconectado de todas as contas', 'success');
+      setTimeout(() => {
+        showAuth();
+        document.getElementById('loginForm').reset();
+      }, 500);
+    }
+  </script>
+</body>
+</html>
